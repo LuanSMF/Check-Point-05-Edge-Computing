@@ -1,5 +1,10 @@
 # O Caso da Vinheria Agnello — IoT e FIWARE
 
+Sistema que monitora temperatura, umidade e luminosidade de uma adega, exibe as leituras em um dashboard e permite controlar um LED remotamente via MQTT. Projeto acadêmico da FIAP.
+
+- ▶️ [Vídeo da demonstração](https://youtu.be/xHSDeSCnIpk)
+- 🔌 [Simulação no Wokwi](https://wokwi.com/projects/478601651594244097)
+
 Integrantes do grupo
 
 - **João Nóbrega** — RM 570322
@@ -23,13 +28,13 @@ O sistema coleta dados de sensores simulados no ESP32 por meio do Wokwi, transmi
 - Integrar os dados à plataforma FIWARE.
 - Visualizar as medições em tempo real por meio do Node-RED.
 - Consultar dados históricos com o STH-Comet.
-- Permitir o acionamento de LEDs por comandos MQTT.
+- Permitir o acionamento de um LED por comandos MQTT.
 
 ## 3. Tecnologias utilizadas
 
 - **Wokwi e ESP32:** simulação do dispositivo IoT.
 - **DHT22:** medição de temperatura e umidade relativa.
-- **LDR:** leitura analógica de luminosidade.
+- **LDR:** leitura analógica de luminosidade, convertida pelo código em uma estimativa em lux.
 - **MQTT:** comunicação entre os componentes.
 - **Mosquitto:** broker MQTT local.
 - **FIWARE Orion Context Broker:** gerenciamento do contexto dos dispositivos.
@@ -42,19 +47,22 @@ O sistema coleta dados de sensores simulados no ESP32 por meio do Wokwi, transmi
 
 - `sketch.ino`: código do ESP32.
 - `diagram.json`: montagem dos componentes no Wokwi.
-- `fluxo-node-red.json`: fluxo exportado do Node-RED.
+- `flows.json`: fluxo exportado do Node-RED.
 - `docker-compose.yml`: configuração dos serviços Docker.
+- `libraries.txt`: bibliotecas usadas na simulação.
 - `README.md`: documentação e instruções de reprodução.
 
 ## 5. Arquitetura do sistema
 
 O ESP32 simulado coleta as medições e publica mensagens no broker MQTT público. O Node-RED recebe essas mensagens, processa os valores e atualiza o dashboard. Os dados também são encaminhados ao broker local e integrados ao FIWARE pelo IoT Agent. O Orion gerencia as entidades de contexto, enquanto o STH-Comet permite consultar o histórico.
 
-Os comandos MQTT enviados pelo aplicativo MyMQTT permitem controlar os LEDs conectados ao ESP32.
+Os comandos MQTT enviados pelo aplicativo MyMQTT permitem controlar o LED conectado ao ESP32.
 
 ## 6. Configuração e execução
 
 ### 6.1. Iniciar os serviços Docker
+
+O Node-RED não está incluído no `docker-compose.yml` e precisa ser executado separadamente.
 
 No Ubuntu, acesse a pasta que contém o arquivo `docker-compose.yml`:
 
@@ -95,10 +103,12 @@ Se o Docker estiver em uma máquina virtual, substitua `localhost` pelo IP do Ub
 
 ### 6.3. Importar o fluxo do Node-RED
 
+O fluxo utiliza o pacote `@flowfuse/node-red-dashboard`, que deve ser instalado antes da importação.
+
 1. Abra o Node-RED.
 2. Acesse o menu principal.
 3. Selecione a opção de importar fluxo.
-4. Selecione `fluxo-node-red.json`.
+4. Selecione `flows.json`.
 5. Confira as configurações dos nós MQTT e dos serviços FIWARE.
 6. Clique em **Deploy**.
 
@@ -125,7 +135,7 @@ Endereço do dashboard utilizado durante o desenvolvimento:
 
 `http://localhost:1880/dashboard/page2`
 
-O valor do LDR é uma leitura bruta do sensor, não uma medição calibrada em lux.
+A luminosidade exibida é uma estimativa em lux, calculada a partir da leitura analógica do LDR simulado.
 
 ## 7. Comunicação MQTT
 
@@ -151,8 +161,8 @@ Os valores acima são apenas um exemplo de formato; as medições reais variam d
 
 Os comandos enviados ao tópico `/TEF/agnelloiris/cmd` são:
 
-- `agnelloiris@on`: aciona os LEDs configurados.
-- `agnelloiris@off`: desliga os LEDs configurados.
+- `agnelloiris@on`: liga o LED.
+- `agnelloiris@off`: desliga o LED.
 
 O comportamento depende da montagem e do código presentes no projeto Wokwi.
 
@@ -195,12 +205,12 @@ Os testes realizados durante o desenvolvimento incluíram:
 - Integração dos atributos com o Orion Context Broker.
 - Consulta de dados históricos no STH-Comet.
 - Leitura dos tópicos e envio de comandos pelo MyMQTT.
-- Acionamento dos LEDs conforme os comandos recebidos.
+- Acionamento do LED conforme os comandos recebidos.
 
 ## 11. Limitações conhecidas
 
 - Os sensores e o ESP32 são simulados no Wokwi.
-- A leitura do LDR não foi calibrada para fornecer valores físicos em lux.
+- O valor em lux é uma estimativa baseada no modelo do LDR simulado e não foi calibrado com um sensor físico.
 - O broker MQTT público é compartilhado e não deve ser tratado como ambiente seguro de produção.
 - Os endereços e as portas dependem da configuração de rede da máquina virtual.
 - Para reproduzir o ambiente em outra máquina, pode ser necessário ajustar credenciais, endereços de brokers, assinaturas e configurações dos nós.
