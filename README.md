@@ -50,6 +50,9 @@ O sistema coleta dados de sensores simulados no ESP32 por meio do Wokwi, transmi
 - `flows.json`: fluxo exportado do Node-RED.
 - `docker-compose.yml`: configuração dos serviços Docker.
 - `libraries.txt`: bibliotecas usadas na simulação.
+- `configurar.sh`: cadastro do FIWARE e importação do fluxo.
+- `mosquitto/mosquitto.conf`: configuração do broker local.
+- `node-red/Dockerfile`: Node-RED com o pacote de dashboard.
 - `README.md`: documentação e instruções de reprodução.
 
 ## 5. Arquitetura do sistema
@@ -60,37 +63,37 @@ Os comandos MQTT enviados pelo aplicativo MyMQTT permitem controlar o LED conect
 
 ## 6. Configuração e execução
 
-### 6.1. Iniciar os serviços Docker
+### 6.1. Pré-requisitos
 
-O Node-RED não está incluído no `docker-compose.yml` e precisa ser executado separadamente.
+Ubuntu com Git, curl, Docker e Docker Compose. O fluxo do Node-RED acessa o broker local e o Orion pelo endereço `172.17.0.1`, a rede padrão do Docker no Linux.
 
-No Ubuntu, acesse a pasta que contém o arquivo `docker-compose.yml`:
+As portas 1026, 1880, 1883, 4041, 8666, 9001 e 27017 devem estar livres. Use este ambiente apenas em rede local: ele tem senhas de exemplo e acesso sem autenticação.
 
-```bash
-cd ~/fiware
-```
-
-Inicie os serviços:
+Para instalar os pré-requisitos no Ubuntu:
 
 ```bash
-sudo docker compose up -d
+sudo apt update
+sudo apt install -y docker.io docker-compose-v2 git curl
 ```
 
-Confira o estado dos containers:
+### 6.2. Subir e configurar o ambiente
+
+```bash
+git clone https://github.com/LuanSMF/Check-Point-05-Edge-Computing.git
+cd Check-Point-05-Edge-Computing
+sudo docker compose up -d --build
+bash configurar.sh
+```
+
+O script cadastra o serviço e o dispositivo no IoT Agent, cria a entidade de demonstração e as assinaturas do STH-Comet e importa o `flows.json` no Node-RED. Ele substitui os fluxos existentes nesse Node-RED.
+
+Confira se os contêineres estão ativos:
 
 ```bash
 sudo docker compose ps
 ```
 
-Para consultar os registros dos serviços:
-
-```bash
-sudo docker compose logs --tail=100
-```
-
-### 6.2. Acessar os serviços
-
-Os endereços abaixo pressupõem que as portas estejam publicadas e acessíveis na máquina em que o navegador está sendo executado.
+### 6.3. Acessar os serviços
 
 | Serviço | Endereço |
 |---|---|
@@ -99,20 +102,7 @@ Os endereços abaixo pressupõem que as portas estejam publicadas e acessíveis 
 | IoT Agent UltraLight | `http://localhost:4041` |
 | STH-Comet | `http://localhost:8666` |
 
-Se o Docker estiver em uma máquina virtual, substitua `localhost` pelo IP do Ubuntu quando acessar os serviços a partir do Windows.
-
-### 6.3. Importar o fluxo do Node-RED
-
-O fluxo utiliza o pacote `@flowfuse/node-red-dashboard`, que deve ser instalado antes da importação.
-
-1. Abra o Node-RED.
-2. Acesse o menu principal.
-3. Selecione a opção de importar fluxo.
-4. Selecione `flows.json`.
-5. Confira as configurações dos nós MQTT e dos serviços FIWARE.
-6. Clique em **Deploy**.
-
-Verifique os endereços dos brokers, as credenciais e os tópicos antes de executar o fluxo.
+Se o Docker estiver em uma máquina virtual e o navegador no Windows, substitua `localhost` pelo IP do Ubuntu.
 
 ### 6.4. Executar a simulação Wokwi
 

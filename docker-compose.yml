@@ -32,6 +32,8 @@ services:
     image: fiware/orion:3.11.0
     restart: always
     container_name: fiware-orion
+    tmpfs:
+      - /tmp   # evita que o contextBroker.pid sobre após desligar a máquina
     hostname: orion
     depends_on:
       - mongo-db-historical
@@ -113,6 +115,17 @@ services:
       - IOTA_AUTOCAST=true
       - IOTA_PROVIDER_URL=http://iot-agent:4041
 
+  # Node-RED - fluxo e dashboard
+  node-red:
+    build: ./node-red
+    restart: always
+    container_name: vinheria-nodered
+    ports:
+      - "1880:1880"
+    volumes:
+      - node-red-data:/data
+
 volumes:
   mongo-historical-data:
   mongo-internal-data:
+  node-red-data:
