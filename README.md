@@ -129,13 +129,18 @@ A luminosidade exibida é uma estimativa em lux, calculada a partir da leitura a
 
 ## 7. Comunicação MQTT
 
-### Tópicos utilizados
+### Como usar o MyMQTT
 
-| Tópico | Finalidade |
-|---|---|
-| `/TEF/agnelloiris/attrs` | Publicação dos atributos dos sensores |
-| `/TEF/agnelloiris/cmd` | Recebimento dos comandos de controle |
-| `/ul/TEF/agnelloiris/attrs` | Encaminhamento dos dados ao broker local |
+Com a simulação do Wokwi em execução:
+
+1. Instale o aplicativo MyMQTT no celular.
+2. Na tela de conexão, informe o broker `test.mosquitto.org` e a porta `1883`, e conecte.
+3. Em **Subscribe**, adicione o tópico `/TEF/agnelloiris/attrs` para receber as leituras.
+4. Abra o **Dashboard** do app para ver as mensagens.
+5. Em **Publish**, informe o tópico `/TEF/agnelloiris/cmd`.
+6. Envie `agnelloiris@on` para ligar o LED ou `agnelloiris@off` para desligá-lo.
+
+O broker e o tópico são públicos: outras pessoas podem ler as mensagens ou enviar comandos.
 
 A mensagem de telemetria utiliza o formato UltraLight, com identificadores para temperatura (`t`), umidade (`h`), luminosidade (`l`) e instante da medição (`TimeInstant`).
 
@@ -146,15 +151,6 @@ t|25.6|h|40.0|l|24|TimeInstant|2026-10-23T22:28:09Z
 ```
 
 Os valores acima são apenas um exemplo de formato; as medições reais variam durante a simulação.
-
-### Comandos de controle
-
-Os comandos enviados ao tópico `/TEF/agnelloiris/cmd` são:
-
-- `agnelloiris@on`: liga o LED.
-- `agnelloiris@off`: desliga o LED.
-
-O comportamento depende da montagem e do código presentes no projeto Wokwi.
 
 ## 8. Integração FIWARE
 
