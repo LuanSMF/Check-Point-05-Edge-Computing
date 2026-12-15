@@ -3,7 +3,7 @@
 Sistema que monitora temperatura, umidade e luminosidade de uma adega, exibe as leituras em um dashboard e permite controlar um LED remotamente via MQTT. Projeto acadêmico da FIAP.
 
 - ▶️ [Vídeo da demonstração](https://youtu.be/xHSDeSCnIpk)
-- 🔌 [Simulação no Wokwi](https://wokwi.com/projects/478601651594244097)
+- 🔌 [Simulação no Wokwi](https://wokwi.com/projects/483428708546271233)
 
 Integrantes do grupo
 
